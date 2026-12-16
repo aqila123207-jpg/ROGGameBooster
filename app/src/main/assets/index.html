@@ -1,567 +1,1232 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>GAME CORNER // ROG Edition</title>
-<style>
-  :root {
-    --bg: #070606;
-    --surface: #120F0F;
-    --border: #2C2121;
-    --accent: #FF2414;
-    --accent-soft: rgba(255, 36, 20, 0.16);
-    --amber: #FF8A3D;
-    --cyan: #00E5FF;
-    --text: #F7F4F4;
-    --muted: #9E8F8E;
-  }
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    -webkit-tap-highlight-color: transparent;
-    user-select: none;
-  }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Game Corner ROG</title>
+  <style>
+    :root {
+      --bg-main: #090506;
+      --bg-card: #150b0d;
+      --bg-card-2: #1e0f12;
+      --red-primary: #ff2414;
+      --red-bright: #ff4536;
+      --text-main: #f7eceb;
+      --text-muted: #a68f8d;
+      --border-red: rgba(255, 36, 20, 0.35);
+    }
 
-  /* INTRO ANIMATION */
-  #intro-screen {
-    position: fixed;
-    inset: 0;
-    background: #040304;
-    z-index: 9500;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    transition: opacity 0.5s ease, visibility 0.5s ease;
-  }
-  #intro-screen.hidden {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
-  .anim-layer {
-    position: absolute;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    opacity: 0;
-    transform: scale(0.86);
-    transition: opacity 0.35s ease, transform 0.35s ease;
-  }
-  .anim-layer.active {
-    opacity: 1;
-    transform: scale(1);
-  }
-  .intro-label {
-    margin-top: 10px;
-    font-size: 13px;
-    font-weight: 900;
-    letter-spacing: 3.5px;
-    color: #FF3B2F;
-    text-transform: uppercase;
-  }
-  .intro-skip {
-    position: fixed;
-    bottom: 26px;
-    right: 20px;
-    z-index: 9600;
-    background: rgba(26, 20, 20, 0.9);
-    border: 1px solid var(--border);
-    color: var(--muted);
-    padding: 7px 14px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 700;
-  }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
 
-  /* HEADER & LAYOUT */
-  #portrait-app { padding-bottom: 84px; }
-  .top-header {
-    padding: 14px 16px 10px;
-    background: linear-gradient(180deg, #161010 0%, #090808 100%);
-    border-bottom: 1px solid var(--border);
-  }
-  .top-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .page-heading { font-size: 24px; font-weight: 800; }
-  .top-meta-right { text-align: right; font-size: 10px; color: var(--muted); }
-  .uid-pill {
-    display: inline-block;
-    margin-top: 2px;
-    padding: 2px 7px;
-    border-radius: 5px;
-    background: #231818;
-    color: #FFB4A2;
-    font-weight: 700;
-    font-family: monospace;
-  }
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top right, rgba(255, 36, 20, 0.14), transparent 45%), var(--bg-main);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
 
-  /* BANNER */
-  .banner-card {
-    margin: 14px 14px 12px;
-    background: linear-gradient(125deg, #241312 0%, #140F10 55%, #1A1212 100%);
-    border: 1px solid #352221;
-    border-radius: 14px;
-    padding: 14px;
-  }
-  .banner-kicker { font-size: 10px; letter-spacing: 1.5px; color: var(--muted); font-weight: 700; }
-  .banner-title { font-size: 22px; font-weight: 900; letter-spacing: 1.2px; }
-  .banner-ver { font-size: 10px; color: var(--muted); font-family: monospace; }
-  .banner-stats {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-top: 14px;
-    padding-top: 12px;
-    border-top: 1px solid rgba(255,255,255,0.06);
-  }
-  .stat-pair { display: flex; gap: 18px; }
-  .stat-item-lbl { font-size: 10px; color: var(--muted); }
-  .stat-item-num { font-size: 14px; font-weight: 800; margin-top: 2px; }
-  .game-space-btn {
-    background: linear-gradient(90deg, #3B1E19, #54251B);
-    border: 1px solid #7C3828;
-    color: #FFB89A;
-    padding: 8px 13px;
-    border-radius: 10px;
-    font-size: 12px;
-    font-weight: 800;
-  }
+    .screen {
+      display: none;
+      min-height: 100vh;
+      padding: 20px 18px 88px;
+    }
 
-  /* SECTIONS & GAME CARDS */
-  .section-box { margin: 0 14px 16px; }
-  .section-title-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
-  }
-  .section-title { font-size: 11px; font-weight: 800; letter-spacing: 1.2px; color: var(--muted); }
-  .add-game-chip {
-    background: #1B1515;
-    border: 1px solid #332626;
-    color: #E2D6D5;
-    padding: 5px 10px;
-    border-radius: 8px;
-    font-size: 11px;
-    font-weight: 700;
-  }
-  .recent-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .recent-card, .lib-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .g-thumb {
-    width: 42px;
-    height: 42px;
-    border-radius: 10px;
-    background: linear-gradient(135deg,#6B1D14,#291318);
-    border: 1px solid rgba(255,255,255,0.12);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 900;
-    font-size: 13px;
-    flex-shrink: 0;
-  }
-  .g-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .g-sub { font-size: 10px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .lib-play-btn {
-    background: var(--accent-soft);
-    border: 1px solid var(--accent);
-    color: #FF786E;
-    padding: 6px 11px;
-    border-radius: 8px;
-    font-size: 11px;
-    font-weight: 800;
-    flex-shrink: 0;
-  }
+    .screen.active {
+      display: block;
+    }
 
-  /* LABS & PROFILE */
-  .panel-card {
-    margin: 12px 14px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 13px;
-    padding: 14px;
-  }
-  .panel-title { font-size: 14px; font-weight: 800; }
-  .panel-desc { font-size: 11px; color: var(--muted); margin: 4px 0 10px; line-height: 1.4; }
-  .apply-btn {
-    width: 100%;
-    padding: 10px;
-    border-radius: 10px;
-    border: none;
-    background: linear-gradient(90deg, #C9180C, #FF2414);
-    color: #fff;
-    font-weight: 800;
-    font-size: 12px;
-    margin-top: 8px;
-  }
-  .spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
-  .spec-cell { background: #0C0909; border: 1px solid #241B1B; border-radius: 10px; padding: 10px; }
-  .spec-cell-lbl { font-size: 10px; color: var(--muted); }
-  .spec-cell-val { font-size: 13px; font-weight: 800; margin-top: 3px; }
+    .card {
+      background: linear-gradient(145deg, var(--bg-card-2), var(--bg-card));
+      border: 1px solid var(--border-red);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
 
-  /* LAUNCH OVERLAY */
-  #launch-screen {
-    position: fixed;
-    inset: 0;
-    background: #040304;
-    z-index: 9200;
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    text-align: center;
-  }
-  #launch-screen.open { display: flex; }
+    .btn-red {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(90deg, #c91508, var(--red-primary));
+      box-shadow: 0 6px 20px rgba(255, 36, 20, 0.32);
+      cursor: pointer;
+    }
 
-  /* MODAL */
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.85);
-    z-index: 8500;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-  }
-  .modal-backdrop.open { display: flex; }
-  .modal-card {
-    width: 100%;
-    max-width: 390px;
-    max-height: 75vh;
-    overflow-y: auto;
-    background: #141010;
-    border: 1px solid #362423;
-    border-radius: 13px;
-    padding: 16px;
-  }
+    .btn-ghost {
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: transparent;
+      cursor: pointer;
+    }
 
-  /* BOTTOM NAV */
-  .bottom-nav {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 64px;
-    background: #0D0A0A;
-    border-top: 1px solid var(--border);
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    z-index: 60;
-  }
-  .nav-btn {
-    background: none;
-    border: none;
-    color: var(--muted);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    font-size: 11px;
-    font-weight: 700;
-  }
-  .nav-btn.active { color: #FF594D; }
-</style>
+    .rog-emblem {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #5e0d08, #1a0709);
+      border: 1px solid var(--red-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: 1px;
+      color: #ff584a;
+    }
+
+    .badge-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: rgba(255, 36, 20, 0.15);
+      border: 1px solid var(--border-red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--red-bright);
+      font-size: 20px;
+      font-weight: 900;
+      margin-bottom: 18px;
+    }
+
+    .perm-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: rgba(255, 36, 20, 0.06);
+      border: 1px solid rgba(255, 36, 20, 0.22);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .perm-sq {
+      width: 38px;
+      height: 38px;
+      min-width: 38px;
+      border-radius: 10px;
+      background: rgba(255, 36, 20, 0.16);
+      color: var(--red-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    .perm-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .perm-desc {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+
+    .lobby-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 10px;
+    }
+
+    .lobby-title {
+      font-size: 26px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .lobby-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .id-pill {
+      background: #1c0d10;
+      border: 1px solid var(--border-red);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .id-pill strong {
+      color: var(--red-bright);
+      margin-left: 6px;
+      font-family: monospace;
+    }
+
+    .corner-banner {
+      background: linear-gradient(120deg, #3b0b09, #15080a 65%);
+      border: 1px solid rgba(255, 36, 20, 0.45);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .corner-brand {
+      font-size: 12px;
+      letter-spacing: 2px;
+      color: #ff7a70;
+      font-weight: 700;
+    }
+
+    .corner-name {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      margin: 2px 0;
+    }
+
+    .corner-ver {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: monospace;
+    }
+
+    .corner-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+      gap: 10px;
+    }
+
+    .energy-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 36, 20, 0.25);
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+    }
+
+    .energy-plus {
+      background: var(--red-primary);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .gamespace-btn {
+      background: linear-gradient(90deg, #b81207, var(--red-primary));
+      border: 1px solid rgba(255, 110, 98, 0.5);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 14px 0 10px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 800;
+      border-left: 3px solid var(--red-primary);
+      padding-left: 8px;
+    }
+
+    .add-mini {
+      background: #1d0c0f;
+      border: 1px solid var(--border-red);
+      color: var(--red-bright);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 26px 16px;
+      background: var(--bg-card);
+      border: 1px dashed rgba(255, 36, 20, 0.35);
+      border-radius: 16px;
+      margin-bottom: 14px;
+    }
+
+    .game-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-red);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .perm-card-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: var(--red-bright);
+      background: rgba(255, 36, 20, 0.14);
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+
+    .perm-bullet {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 6px 0;
+    }
+
+    .perm-bullet span {
+      color: var(--red-bright);
+      margin-right: 6px;
+      font-weight: 700;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      z-index: 40;
+      align-items: flex-end;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-height: 86vh;
+      background: #12080a;
+      border-top: 2px solid var(--red-primary);
+      border-radius: 22px 22px 0 0;
+      padding: 18px 16px 26px;
+      overflow-y: auto;
+    }
+
+    .search-input {
+      width: 100%;
+      background: #1d0e11;
+      border: 1px solid var(--border-red);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: #fff;
+      font-size: 13px;
+      margin: 10px 0;
+      outline: none;
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+    }
+
+    .chip {
+      border: 1px solid var(--border-red);
+      background: #1a0b0e;
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--red-primary);
+      color: #fff;
+      border-color: var(--red-bright);
+    }
+
+    .app-pick-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #180b0e;
+      border: 1px solid rgba(255, 36, 20, 0.18);
+      margin-bottom: 8px;
+    }
+
+    .switch {
+      width: 44px;
+      height: 24px;
+      border-radius: 999px;
+      background: #332124;
+      position: relative;
+      cursor: pointer;
+      border: none;
+    }
+
+    .switch.on {
+      background: var(--red-primary);
+    }
+
+    .switch::after {
+      content: "";
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.2s;
+    }
+
+    .switch.on::after {
+      transform: translateX(20px);
+    }
+
+    .bottom-dock {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      background: #170a0c;
+      border: 1px solid var(--border-red);
+      border-radius: 999px;
+      padding: 6px 10px;
+      z-index: 30;
+    }
+
+    .dock-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .dock-btn.active {
+      background: var(--red-primary);
+      color: #fff;
+    }
+
+    body.durable-mode {
+      --red-primary: #16a34a;
+      --red-bright: #22c55e;
+      --border-red: rgba(34, 197, 94, 0.38);
+    }
+
+    .gs-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .gs-brand {
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing: 1px;
+    }
+
+    .gs-brand span {
+      color: var(--red-bright);
+    }
+
+    .mode-tabs {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mode-tab {
+      background: #1a0b0e;
+      border: 1px solid var(--border-red);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .mode-tab.active {
+      background: var(--red-primary);
+      color: #fff;
+    }
+
+    .gs-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 600px) {
+      .gs-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .game-hero {
+      background: linear-gradient(135deg, rgba(255, 36, 20, 0.24), #16090b 70%);
+      border: 1px solid var(--border-red);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    body.durable-mode .game-hero {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.22), #0a160e 70%);
+    }
+
+    .launch-bar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    .btn-launch {
+      flex: 1;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 16px;
+      background: var(--red-primary);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+    }
+
+    .btn-profile {
+      border: 1px solid var(--border-red);
+      border-radius: 10px;
+      padding: 13px 14px;
+      background: #1b0b0e;
+      color: var(--red-bright);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .telemetry-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .metric-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-red);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .metric-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 0.8px;
+    }
+
+    .metric-val {
+      font-size: 17px;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+
+    .adv-box {
+      background: linear-gradient(180deg, #1b0a0d, #0c0506);
+      border: 1px solid var(--red-primary);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .adv-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .adv-tile {
+      background: #18090c;
+      border: 1px solid rgba(255, 36, 20, 0.25);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .adv-tile.active {
+      background: rgba(255, 36, 20, 0.24);
+      border-color: var(--red-bright);
+      color: #fff;
+    }
+  </style>
 </head>
 <body>
 
-<div id="intro-screen">
-  <div class="anim-layer" id="s1">
-    <svg width="230" height="100" viewBox="0 0 260 120">
-      <path d="M24 44 Q72 20 112 52 Q76 74 24 44 Z" fill="#FF1E14"/>
-      <path d="M236 44 Q188 20 148 52 Q184 74 236 44 Z" fill="#FF1E14"/>
-    </svg>
-    <div class="intro-label">X-MODE AWAKENING</div>
-  </div>
-  <div class="anim-layer" id="s2">
-    <svg width="210" height="120" viewBox="0 0 240 140" fill="none">
-      <path d="M35 80 Q15 45 55 35 Q85 28 100 50" stroke="#FF2414" stroke-width="5" stroke-linecap="round"/>
-      <path d="M205 80 Q225 45 185 35 Q155 28 140 50" stroke="#FF2414" stroke-width="5" stroke-linecap="round"/>
-      <polygon points="120,24 148,54 136,104 120,124 104,104 92,54" fill="#140606" stroke="#FF2414" stroke-width="3.5"/>
-    </svg>
-    <div class="intro-label">GAME CORNER ENGINE</div>
-  </div>
-  <div class="anim-layer" id="s3">
-    <svg width="180" height="105" viewBox="0 0 260 140" fill="none">
-      <path d="M24 74 L82 52 L114 78 L66 88 Z" fill="#FF2414"/>
-      <path d="M90 46 L172 16 L240 20 L152 64 L216 68 L138 120 L92 94 L148 76 L104 62 Z" fill="#FF2414"/>
-    </svg>
-    <div class="intro-label">READY TO LAUNCH</div>
-  </div>
-  <button class="intro-skip" onclick="hideIntro()">Lewati ▸</button>
-</div>
+  <!-- 1. SEBELUM MULAI -->
+  <section id="screen-onboarding" class="screen active">
+    <div class="badge-icon">ROG</div>
+    <h1 style="font-size: 26px; margin: 0 0 6px;">Sebelum mulai</h1>
+    <p style="color: var(--text-muted); font-size: 13px; margin: 0 0 20px;">
+      Harap tinjau cara kerja aplikasi ini sebelum melanjutkan.
+    </p>
 
-<div id="portrait-app">
-  <section id="tab-home">
-    <header class="top-header">
-      <div class="top-row">
-        <div class="page-heading">Home</div>
-        <div class="top-meta-right">
-          <div>By Reyvan7NP</div>
-          <div class="uid-pill">ID:153e6c02</div>
+    <div class="perm-item">
+      <div class="perm-sq">▣</div>
+      <div>
+        <div class="perm-title">Tampil di atas aplikasi lain</div>
+        <div class="perm-desc">
+          Panel pintasan dan indikator tampil di atas layar game. Aplikasi tidak mengubah data internal game.
         </div>
       </div>
-    </header>
+    </div>
 
-    <div class="banner-card">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+    <div class="perm-item">
+      <div class="perm-sq">⚙</div>
+      <div>
+        <div class="perm-title">Akses lanjutan</div>
+        <div class="perm-desc">
+          Membaca metrik perangkat secara lokal dan membuka pengaturan sistem sesuai opsi yang kamu aktifkan.
+        </div>
+      </div>
+    </div>
+
+    <div class="perm-item">
+      <div class="perm-sq">⚡</div>
+      <div>
+        <div class="perm-title">Penggunaan yang bertanggung jawab</div>
+        <div class="perm-desc">
+          Gunakan fitur sesuai kebutuhan perangkat dan aturan layanan game yang dimainkan.
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: 22px;">
+      <button class="btn-red" onclick="acceptOnboarding()">Setuju dan lanjutkan</button>
+      <button class="btn-ghost" style="margin-top: 8px;" onclick="exitAppToast()">Keluar</button>
+    </div>
+  </section>
+
+  <!-- 2. LOBI -->
+  <section id="screen-lobby" class="screen">
+    <div class="lobby-top">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <div class="rog-emblem">ROG</div>
         <div>
-          <div class="banner-kicker">GAME</div>
-          <div class="banner-title">CORNER</div>
-          <div class="banner-ver">V.31.1800</div>
+          <h1 class="lobby-title">Lobi</h1>
+          <div class="lobby-sub" id="lobby-device-sub">Game Booster • Reyvan</div>
         </div>
-        <svg width="72" height="40" viewBox="0 0 260 140" fill="none">
-          <path d="M24 74 L82 52 L114 78 L66 88 Z" fill="#FF2414"/>
-          <path d="M90 46 L172 16 L240 20 L152 64 L216 68 L138 120 L92 94 L148 76 L104 62 Z" fill="#FF2414"/>
-        </svg>
       </div>
-      <div class="banner-stats">
-        <div class="stat-pair">
-          <div>
-            <div class="stat-item-lbl">Batas Koleksi</div>
-            <div class="stat-item-num" id="stat-count">0/10</div>
+      <div class="id-pill">ID <strong id="device-id">ROG-DEV</strong></div>
+    </div>
+
+    <div class="corner-banner">
+      <div class="corner-brand">GAME</div>
+      <div class="corner-name">CORNER</div>
+      <div class="corner-ver" id="device-spec-line">V2.6.5-ROG • Memuat RAM...</div>
+
+      <div class="corner-row">
+        <div class="energy-box">
+          <span>⚡ Energi</span>
+          <strong id="energy-label">120 / 560</strong>
+          <button class="energy-plus" onclick="refillEnergy()">+</button>
+        </div>
+        <button class="gamespace-btn" onclick="openGameSpace()">🚀 Game Space</button>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <div class="section-title">Perpustakaan Game <span id="lib-count" style="color: var(--text-muted); font-size: 12px;">0/10</span></div>
+      <button class="add-mini" onclick="openAppSelector()">Tambah Game +</button>
+    </div>
+
+    <div id="library-container"></div>
+
+    <div class="card">
+      <div class="perm-card-tag">● WAJIB • PANEL MENGAMBANG</div>
+      <div class="perm-title">Tampilkan di Atas Aplikasi Lain</div>
+      <div class="perm-desc">
+        Memungkinkan aplikasi menampilkan indikator status ringkas dan panel akses cepat saat berada di atas game.
+      </div>
+      <div class="perm-bullet"><span>✓</span>Menampilkan panel pintasan mengambang saat diaktifkan</div>
+      <div class="perm-bullet"><span>✓</span>Menampilkan informasi metrik perangkat secara real-time di layar</div>
+      <button class="btn-red" style="margin-top: 10px;" id="btn-perm-overlay" onclick="requestOverlayPerm()">Izinkan</button>
+    </div>
+
+    <div class="card">
+      <div class="perm-card-tag">● WAJIB • PREFERENSI SISTEM</div>
+      <div class="perm-title">Ubah Pengaturan Sistem</div>
+      <div class="perm-desc">
+        Diperlukan untuk menyesuaikan preferensi layar dan sistem sesuai profil yang disimpan.
+      </div>
+      <div class="perm-bullet"><span>✓</span>Mengatur kecerahan layar dan parameter tampilan</div>
+      <div class="perm-bullet"><span>✓</span>Mengembalikan pengaturan bawaan perangkat secara otomatis saat selesai</div>
+      <button class="btn-red" style="margin-top: 10px;" id="btn-perm-settings" onclick="requestWriteSettingsPerm()">Izinkan</button>
+    </div>
+  </section>
+
+  <!-- 3. GAME SPACE (LANDSCAPE) -->
+  <section id="screen-gamespace" class="screen">
+    <div class="gs-top">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <div class="rog-emblem">ROG</div>
+        <div class="gs-brand">GAME <span>CORNER</span></div>
+        <span style="font-size: 11px; color: var(--text-muted);" id="gs-battery-badge">BAT --%</span>
+      </div>
+
+      <div class="mode-tabs">
+        <button class="mode-tab active" id="tab-perf" onclick="setPerfMode('PERFOR')">PERFOR</button>
+        <button class="mode-tab" id="tab-durable" onclick="setPerfMode('DURABLE')">DURABLE</button>
+        <button class="mode-tab" onclick="exitGameSpace()">✕ Lobi</button>
+      </div>
+    </div>
+
+    <div class="gs-grid">
+      <div>
+        <div class="game-hero">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="font-size: 18px; font-weight: 900;" id="active-game-name">Belum ada game dipilih</div>
+              <div style="font-size: 12px; color: var(--text-muted); font-family: monospace;" id="active-game-pkg">Pilih game dari Lobi atau App Selector</div>
+            </div>
+            <div style="text-align: right; font-size: 12px; color: var(--text-muted);" id="active-game-playtime">0m</div>
           </div>
-          <div>
-            <div class="stat-item-lbl">RAM Bebas</div>
-            <div class="stat-item-num" id="stat-ram">-</div>
+
+          <div class="launch-bar">
+            <button class="btn-launch" onclick="launchSelectedGame()">LUNCURKAN &nbsp;|&nbsp; ⚡ 80</button>
+            <button class="btn-profile" id="profile-badge" onclick="cycleProfile()">PERFOR</button>
           </div>
         </div>
-        <button class="game-space-btn" onclick="openInstalledPicker()">+ Pilih Game HP</button>
-      </div>
-    </div>
 
-    <div class="section-box">
-      <div class="section-title-row">
-        <span class="section-title">RECENTLY PLAYED</span>
-      </div>
-      <div class="recent-row" id="recent-box"></div>
-    </div>
-
-    <div class="section-box">
-      <div class="section-title-row">
-        <span class="section-title">PERPUSTAKAAN GAME</span>
-        <button class="add-game-chip" onclick="openInstalledPicker()">Tambah Game +</button>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:9px;" id="library-box"></div>
-    </div>
-  </section>
-
-  <section id="tab-labs" style="display:none;">
-    <header class="top-header">
-      <div class="top-row">
-        <div class="page-heading">Game-Labs</div>
-        <div class="top-meta-right">
-          <div>By Reyvan7NP</div>
-          <div class="uid-pill">ID:153e6c02</div>
+        <div class="telemetry-row">
+          <div class="metric-box">
+            <div class="metric-label">PING JARINGAN</div>
+            <div class="metric-val" id="metric-ping">-- ms</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">SUHU BATERAI</div>
+            <div class="metric-val" id="metric-temp">--°C</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">RAM TERPAKAI</div>
+            <div class="metric-val" id="metric-ram">--%</div>
+          </div>
         </div>
       </div>
-    </header>
-    <div class="panel-card">
-      <div class="panel-title">Floating HUD Overlay</div>
-      <div class="panel-desc">Tampilkan panel kontrol melayang (Boost, Aim Crosshair, Tutup) saat membuka game di HP.</div>
-      <button class="apply-btn" onclick="toggleHudService()">Aktifkan / Tes Floating HUD</button>
-      <button class="apply-btn" style="background:#241918;border:1px solid #3F2A28;" onclick="stopHudService()">Matikan Floating HUD</button>
-    </div>
-  </section>
 
-  <section id="tab-profile" style="display:none;">
-    <header class="top-header">
-      <div class="top-row">
-        <div class="page-heading">Profile</div>
-        <div class="top-meta-right">
-          <div>By Reyvan7NP</div>
-          <div class="uid-pill">ID:153e6c02</div>
+      <div class="adv-box">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <div style="font-size: 13px; font-weight: 800;" id="adv-device-title">ROG HUD • Perangkat</div>
+            <div style="font-size: 11px; color: var(--text-muted);" id="ram-status-text">Memuat status memori...</div>
+          </div>
+          <button class="add-mini" onclick="toggleHudService()">HUD Overlay</button>
+        </div>
+
+         <div class="adv-grid">
+          <div class="adv-tile active" onclick="toggleAdvTile(this, 'Refresh Rate')">Refresh Rate</div>
+          <div class="adv-tile" onclick="toggleAdvTile(this, 'Info Monitor')">Info Monitor</div>
+          <div class="adv-tile" onclick="toggleAdvTile(this, 'Tuner DNS')">Tuner DNS</div>
+          <div class="adv-tile" onclick="toggleAdvTile(this, 'Crosshair')">Crosshair</div>
+          <div class="adv-tile active" onclick="toggleAdvTile(this, 'Boost Cepat')">Boost Cepat</div>
+          <div class="adv-tile" onclick="toggleAdvTile(this, 'Kalibrasi Gyro')">Kalibrasi Gyro</div>
+          <div class="adv-tile" onclick="toggleAdvTile(this, 'Kunci Rotasi')">Kunci Rotasi</div>
+          <div class="adv-tile" onclick="toggleAdvTile(this, 'Jangan Ganggu')">Jangan Ganggu</div>
+          <div class="adv-tile" onclick="toggleAdvTile(this, 'Kunci Kecerahan')">Kunci Kecerahan</div>
         </div>
       </div>
-    </header>
-    <div class="panel-card">
-      <div class="panel-title">Info Sistem</div>
-      <div class="spec-grid">
-        <div class="spec-cell"><div class="spec-cell-lbl">Model Perangkat</div><div class="spec-cell-val" id="p-model">-</div></div>
-        <div class="spec-cell"><div class="spec-cell-lbl">Total RAM</div><div class="spec-cell-val" id="p-ram">-</div></div>
-        <div class="spec-cell"><div class="spec-cell-lbl">Versi Android</div><div class="spec-cell-val" id="p-os">-</div></div>
-        <div class="spec-cell"><div class="spec-cell-lbl">ABI</div><div class="spec-cell-val" id="p-abi">-</div></div>
-      </div>
     </div>
   </section>
-</div>
 
-<div id="launch-screen">
-  <svg width="170" height="98" viewBox="0 0 260 140" fill="none">
-    <path d="M24 74 L82 52 L114 78 L66 88 Z" fill="#FF2414"/>
-    <path d="M90 46 L172 16 L240 20 L152 64 L216 68 L138 120 L92 94 L148 76 L104 62 Z" fill="#FF2414"/>
-  </svg>
-  <div style="margin-top:12px;font-weight:900;letter-spacing:2px;" id="launch-label">MEMBUKA GAME...</div>
-  <div style="margin-top:5px;font-size:11px;color:#FF786E;">Mengaktifkan X-Mode & HUD Overlay</div>
-</div>
 
-<div class="modal-backdrop" id="picker-modal">
-  <div class="modal-card">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <strong style="font-size:13px;">Aplikasi Terpasang di HP</strong>
-      <span onclick="closePicker()" style="color:#FF594D;font-weight:800;">✕</span>
+    <!-- 4. PROFIL & PERANGKAT -->
+  <section id="screen-lab" class="screen">
+    <h1 class="lobby-title" style="margin-bottom: 12px;">Profil & Perangkat</h1>
+    <div class="card">
+      <div class="perm-title" id="lab-model">Perangkat Android</div>
+      <div class="perm-desc" id="lab-android">Memuat informasi perangkat...</div>
+      <div class="perm-desc" id="lab-ram" style="margin-top: 6px;">Memori...</div>
+      <div class="perm-desc" id="lab-battery" style="margin-top: 6px;">Baterai & Suhu...</div>
     </div>
-    <div id="installed-apps-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+    <div class="card">
+      <div class="perm-title">Kontrol Layanan HUD</div>
+      <div class="perm-desc" style="margin-bottom: 12px;">
+        Aktifkan panel mengambang ROG HUD untuk akses cepat saat berada di atas game.
+      </div>
+      <button class="btn-red" onclick="startHudNow()">Aktifkan ROG HUD</button>
+      <button class="btn-ghost" style="margin-top: 8px;" onclick="stopHudNow()">Matikan ROG HUD</button>
+    </div>
+  </section>
+
+  <!-- APP SELECTOR MODAL -->
+  <div id="app-modal" class="modal-backdrop">
+    <div class="sheet">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <div style="font-size: 18px; font-weight: 800;">App Selector</div>
+          <div style="font-size: 12px; color: var(--text-muted);" id="selected-count-label">0 Ditambahkan</div>
+        </div>
+        <button class="add-mini" onclick="closeAppSelector()">✕</button>
+      </div>
+
+      <input type="text" class="search-input" id="app-search" placeholder="Cari Aplikasi..." oninput="renderAppList()" />
+
+      <div class="chip-row">
+        <button class="chip active" data-filter="ALL" onclick="setFilter('ALL', this)">Semua</button>
+        <button class="chip" data-filter="GAME" onclick="setFilter('GAME', this)">Game</button>
+        <button class="chip" data-filter="APP" onclick="setFilter('APP', this)">Aplikasi</button>
+        <button class="chip" data-filter="ADDED" onclick="setFilter('ADDED', this)">Ditambahkan</button>
+        <button class="chip" data-filter="UNADDED" onclick="setFilter('UNADDED', this)">Belum Ditambahkan</button>
+      </div>
+
+      <div id="app-list-container"></div>
+    </div>
   </div>
-</div>
 
-<nav class="bottom-nav">
-  <button class="nav-btn active" onclick="switchTab('home', this)"><span>Home</span></button>
-  <button class="nav-btn" onclick="switchTab('labs', this)"><span>Game-Labs</span></button>
-  <button class="nav-btn" onclick="switchTab('profile', this)"><span>Profile</span></button>
-</nav>
+  <!-- BOTTOM DOCK -->
+  <nav class="bottom-dock" id="bottom-dock" style="display: none;">
+    <button class="dock-btn" id="dock-lab" onclick="switchTab('lab')">Profil</button>
+    <button class="dock-btn active" id="dock-lobby" onclick="switchTab('lobby')">Lobi</button>
+    <button class="dock-btn" id="dock-gs" onclick="openGameSpace()">Game Space</button>
+  </nav>
 
-<script>
-  function playIntro() {
-    const s1 = document.getElementById('s1'), s2 = document.getElementById('s2'), s3 = document.getElementById('s3');
-    setTimeout(() => s1.classList.add('active'), 100);
-    setTimeout(() => { s1.classList.remove('active'); s2.classList.add('active'); }, 1100);
-    setTimeout(() => { s2.classList.remove('active'); s3.classList.add('active'); }, 2100);
-    setTimeout(() => hideIntro(), 3100);
-  }
-  function hideIntro() {
-    document.getElementById('intro-screen').classList.add('hidden');
-  }
-  window.addEventListener('load', playIntro);
+  <script>
+    const STATE_KEY = "rog_game_corner_state_v2";
+    const defaultState = {
+      onboarded: false,
+      energy: 120,
+      maxEnergy: 560,
+      perfMode: "PERFOR",
+      selectedPkg: "",
+      library: [],
+      playMinutes: {}
+    };
 
-  let selectedGames = JSON.parse(localStorage.getItem('gc_real_games') || '[]');
+    let state = loadState();
+    let installedApps = [];
+    let currentFilter = "ALL";
 
-  function loadDevice() {
-    if (!window.AndroidBridge) return;
-    const d = JSON.parse(AndroidBridge.getDeviceInfo());
-    document.getElementById('stat-ram').textContent = d.availRam;
-    document.getElementById('p-model').textContent = d.model;
-    document.getElementById('p-ram').textContent = d.totalRam;
-    document.getElementById('p-os').textContent = d.androidVersion;
-    document.getElementById('p-abi').textContent = d.abi;
-  }
-
-  function renderLists() {
-    document.getElementById('stat-count').textContent = `${selectedGames.length}/10`;
-    const recent = document.getElementById('recent-box');
-    const lib = document.getElementById('library-box');
-
-    if (selectedGames.length === 0) {
-      recent.innerHTML = '<div style="font-size:11px;color:var(--muted);">Belum ada game dipilih</div>';
-      lib.innerHTML = '<div style="font-size:11px;color:var(--muted);">Ketuk <b>Tambah Game +</b> untuk memilih game dari HP.</div>';
-      return;
-    }
-
-    recent.innerHTML = selectedGames.slice(0, 2).map((g, i) => `
-      <div class="recent-card" onclick="launchRealGame(${i})">
-        <div class="g-thumb">${g.name.slice(0,2).toUpperCase()}</div>
-        <div style="min-width:0;">
-          <div class="g-name">${g.name}</div>
-          <div class="g-sub">${g.packageName}</div>
-        </div>
-      </div>
-    `).join('');
-
-    lib.innerHTML = selectedGames.map((g, i) => `
-      <div class="lib-card">
-        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-          <div class="g-thumb">${g.name.slice(0,2).toUpperCase()}</div>
-          <div style="min-width:0;">
-            <div class="g-name">${g.name}</div>
-            <div class="g-sub">${g.packageName}</div>
-          </div>
-        </div>
-        <button class="lib-play-btn" onclick="launchRealGame(${i})">Buka</button>
-      </div>
-    `).join('');
-  }
-
-  function openInstalledPicker() {
-    document.getElementById('picker-modal').classList.add('open');
-    const box = document.getElementById('installed-apps-list');
-    if (!window.AndroidBridge) {
-      box.innerHTML = '<div style="font-size:11px;color:var(--muted);">Daftar aplikasi HP muncul setelah di-build menjadi APK.</div>';
-      return;
-    }
-    const apps = JSON.parse(AndroidBridge.getInstalledApps());
-    box.innerHTML = apps.map(app => `
-      <div class="lib-card">
-        <div style="min-width:0;">
-          <div class="g-name">${app.name}</div>
-          <div class="g-sub">${app.packageName}</div>
-        </div>
-        <button class="lib-play-btn" onclick='addRealApp(${JSON.stringify(app)})'>Pilih</button>
-      </div>
-    `).join('');
-  }
-
-  function closePicker() {
-    document.getElementById('picker-modal').classList.remove('open');
-  }
-
-  function addRealApp(app) {
-    if (!selectedGames.some(x => x.packageName === app.packageName)) {
-      selectedGames.unshift(app);
-      localStorage.setItem('gc_real_games', JSON.stringify(selectedGames));
-      renderLists();
-    }
-    closePicker();
-  }
-
-  function launchRealGame(idx) {
-    const g = selectedGames[idx];
-    if (!g) return;
-    const scr = document.getElementById('launch-screen');
-    document.getElementById('launch-label').textContent = 'MEMBUKA ' + g.name.toUpperCase();
-    scr.classList.add('open');
-
-    setTimeout(() => {
-      scr.classList.remove('open');
-      if (window.AndroidBridge) {
-        const ok = AndroidBridge.launchPackage(g.packageName, true);
-        if (!ok) AndroidBridge.toast('Gagal membuka ' + g.name);
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STATE_KEY);
+        return raw ? Object.assign({}, defaultState, JSON.parse(raw)) : Object.assign({}, defaultState);
+      } catch (_) {
+        return Object.assign({}, defaultState);
       }
-    }, 1100);
-  }
+    }
 
-  function toggleHudService() {
-    if (window.AndroidBridge) AndroidBridge.ensureOverlayAndStart();
-  }
+    function saveState() {
+      localStorage.setItem(STATE_KEY, JSON.stringify(state));
+    }
 
-  function stopHudService() {
-    if (window.AndroidBridge) AndroidBridge.stopOverlay();
-  }
+    function hasBridge() {
+      return typeof window.AndroidBridge !== "undefined";
+    }
 
-  function switchTab(name, btn) {
-    ['home', 'labs', 'profile'].forEach(t => {
-      document.getElementById('tab-' + t).style.display = (t === name) ? 'block' : 'none';
-    });
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-  }
+    function showToast(msg) {
+      if (hasBridge()) {
+        window.AndroidBridge.toast(msg);
+      } else {
+        alert(msg);
+      }
+    }
 
-  loadDevice();
-  renderLists();
-</script>
+    function setScreen(id) {
+      document.querySelectorAll(".screen").forEach((el) => el.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    function acceptOnboarding() {
+      state.onboarded = true;
+      saveState();
+      document.getElementById("bottom-dock").style.display = "flex";
+      setScreen("screen-lobby");
+      loadDeviceData();
+      refreshPermissionsUI();
+      renderLobby();
+    }
+
+    function exitAppToast() {
+      showToast("Tekan tombol Home atau Kembali untuk keluar");
+    }
+
+    function switchTab(tab) {
+      if (hasBridge()) window.AndroidBridge.setLandscapeMode(false);
+      document.body.classList.remove("durable-mode");
+      document.querySelectorAll(".dock-btn").forEach((b) => b.classList.remove("active"));
+
+      if (tab === "lobby") {
+        setScreen("screen-lobby");
+        document.getElementById("dock-lobby").classList.add("active");
+        loadDeviceData();
+        refreshPermissionsUI();
+        renderLobby();
+      } else if (tab === "lab") {
+        setScreen("screen-lab");
+        document.getElementById("dock-lab").classList.add("active");
+        loadDeviceData();
+      }
+    }
+
+    function openGameSpace() {
+      if (hasBridge()) {
+        window.AndroidBridge.setLandscapeMode(true);
+      }
+      document.querySelectorAll(".dock-btn").forEach((b) => b.classList.remove("active"));
+      document.getElementById("dock-gs").classList.add("active");
+      setScreen("screen-gamespace");
+      loadDeviceData();
+      applyPerfVisual();
+      renderGameSpace();
+    }
+
+    function exitGameSpace() {
+      switchTab("lobby");
+    }
+
+    function setPerfMode(mode) {
+      state.perfMode = mode;
+      saveState();
+      applyPerfVisual();
+    }
+
+    function cycleProfile() {
+      setPerfMode(state.perfMode === "PERFOR" ? "DURABLE" : "PERFOR");
+    }
+
+    function applyPerfVisual() {
+      const isDurable = state.perfMode === "DURABLE";
+      document.body.classList.toggle("durable-mode", isDurable);
+      document.getElementById("tab-perf").classList.toggle("active", !isDurable);
+      document.getElementById("tab-durable").classList.toggle("active", isDurable);
+      document.getElementById("profile-badge").textContent = isDurable ? "DURABLE" : "PERFOR";
+    }
+
+    function formatPlaytime(mins) {
+      const m = Number(mins || 0);
+      if (m <= 0) return "0m";
+      const h = Math.floor(m / 60);
+      const rem = m % 60;
+      return h > 0 ? `${h}j ${rem}m` : `${rem}m`;
+    }
+
+    function refillEnergy() {
+      state.energy = Math.min(state.maxEnergy, state.energy + 120);
+      saveState();
+      renderLobby();
+      showToast("Energi +120");
+    }
+
+    function requestOverlayPerm() {
+      if (hasBridge()) {
+        window.AndroidBridge.openOverlayPermission();
+      } else {
+        showToast("Izin overlay diatur di Android");
+      }
+    }
+
+    function requestWriteSettingsPerm() {
+      if (hasBridge()) {
+        window.AndroidBridge.openWriteSettingsPermission();
+      } else {
+        showToast("Izin pengaturan sistem diatur di Android");
+      }
+    }
+
+    function refreshPermissionsUI() {
+      if (!hasBridge()) return;
+      const overlayOk = window.AndroidBridge.canDrawOverlays();
+      const settingsOk = window.AndroidBridge.canWriteSettings();
+      if (overlayOk) document.getElementById("btn-perm-overlay").textContent = "✓ Diizinkan";
+      if (settingsOk) document.getElementById("btn-perm-settings").textContent = "✓ Diizinkan";
+    }
+
+    function loadDeviceData() {
+      if (!hasBridge()) return;
+      try {
+        const info = JSON.parse(window.AndroidBridge.getDeviceInfo());
+        const cleanId = (info.model || "ROGDEV").replace(/[^a-zA-Z0-9]/g, "").slice(0, 8).toUpperCase() || "ROGDEV";
+        document.getElementById("device-id").textContent = cleanId;
+        document.getElementById("lobby-device-sub").textContent = `${info.model} • ${info.cores || 8} Core`;
+        document.getElementById("device-spec-line").textContent = `V2.6.5-ROG • ${info.totalRam} • ${info.tempC}`;
+        document.getElementById("gs-battery-badge").textContent = `BAT ${info.batteryPct}%`;
+        document.getElementById("metric-ping").textContent = info.pingText || "-- ms";
+        document.getElementById("metric-temp").textContent = info.tempC || "--°C";
+        document.getElementById("metric-ram").textContent = `${info.ramUsedPercent || 0}%`;
+        document.getElementById("adv-device-title").textContent = `ROG HUD • ${info.model}`;
+        document.getElementById("ram-status-text").textContent = `RAM Terpakai ${info.ramUsedPercent}% (${info.availRam} bebas)`;
+        document.getElementById("lab-model").textContent = info.model;
+        document.getElementById("lab-android").textContent = `Android ${info.androidVersion} • ${info.abi}`;
+        document.getElementById("lab-ram").textContent = `RAM Tersedia: ${info.availRam} / ${info.totalRam} (${info.ramUsedPercent}% terpakai)`;
+        document.getElementById("lab-battery").textContent = `Baterai: ${info.batteryPct}% • Suhu: ${info.tempC} • Ping: ${info.pingText}`;
+      } catch (_) {}
+    }
+
+    function loadInstalledApps() {
+      if (hasBridge()) {
+        try {
+          installedApps = JSON.parse(window.AndroidBridge.getInstalledApps()) || [];
+          return;
+        } catch (_) {}
+      }
+      installedApps = [];
+    }
+
+    function openAppSelector() {
+      loadInstalledApps();
+      document.getElementById("app-modal").classList.add("open");
+      renderAppList();
+    }
+
+    function closeAppSelector() {
+      document.getElementById("app-modal").classList.remove("open");
+      renderLobby();
+    }
+
+    function setFilter(filter, btnEl) {
+      currentFilter = filter;
+      document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      renderAppList();
+    }
+
+    function toggleAppInLibrary(pkg) {
+      const idx = state.library.indexOf(pkg);
+      if (idx >= 0) {
+        state.library.splice(idx, 1);
+        if (state.selectedPkg === pkg) {
+          state.selectedPkg = state.library[0] || "";
+        }
+      } else {
+        if (state.library.length >= 10) {
+          showToast("Maksimal 10 game/aplikasi di perpustakaan");
+          return;
+        }
+        state.library.push(pkg);
+        if (!state.selectedPkg) state.selectedPkg = pkg;
+      }
+      saveState();
+      renderAppList();
+    }
+
+    function renderAppList() {
+      const q = (document.getElementById("app-search").value || "").toLowerCase().trim();
+      document.getElementById("selected-count-label").textContent = `${state.library.length} Ditambahkan`;
+
+      const filtered = installedApps.filter((app) => {
+        const added = state.library.includes(app.packageName);
+        if (currentFilter === "GAME" && !app.isGame) return false;
+        if (currentFilter === "APP" && app.isGame) return false;
+        if (currentFilter === "ADDED" && !added) return false;
+        if (currentFilter === "UNADDED" && added) return false;
+        if (!q) return true;
+        return app.name.toLowerCase().includes(q) || app.packageName.toLowerCase().includes(q);
+      });
+
+      const box = document.getElementById("app-list-container");
+      if (filtered.length === 0) {
+        box.innerHTML = `<div class="empty-box"><div class="perm-desc">Tidak ada aplikasi yang cocok.</div></div>`;
+        return;
+    }
+
+      box.innerHTML = filtered.map((app) => {
+        const isOn = state.library.includes(app.packageName);
+        const mins = state.playMinutes[app.packageName] || 0;
+        return `
+          <div class="app-pick-row">
+            <div>
+              <div style="font-size: 13px; font-weight: 700;">${escapeHtml(app.name)}</div>
+              <div style="font-size: 11px; color: var(--text-muted);">Waktu bermain: ${formatPlaytime(mins)}</div>
+            </div>
+            <button class="switch ${isOn ? "on" : ""}" onclick="toggleAppInLibrary('${escapeAttr(app.packageName)}')"></button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderLobby() {
+      document.getElementById("energy-label").textContent = `${state.energy} / ${state.maxEnergy}`;
+      document.getElementById("lib-count").textContent = `${state.library.length}/10`;
+
+      const container = document.getElementById("library-container");
+      if (state.library.length === 0) {
+        container.innerHTML = `
+          <div class="empty-box">
+            <div style="font-size: 15px; font-weight: 800; margin-bottom: 6px;">Belum Ada Game di Perpustakaan</div>
+            <div class="perm-desc" style="margin-bottom: 14px;">Pilih game terpasang di HP ini untuk masuk ke Game Space.</div>
+            <button class="add-mini" onclick="openAppSelector()">+ Tambah Game</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (!state.selectedPkg || !state.library.includes(state.selectedPkg)) {
+        state.selectedPkg = state.library[0];
+      }
+
+      container.innerHTML = state.library.map((pkg) => {
+        const meta = installedApps.find((a) => a.packageName === pkg) || { name: pkg, packageName: pkg };
+        const mins = state.playMinutes[pkg] || 0;
+        const activeMark = state.selectedPkg === pkg ? " • Terpilih" : "";
+        return `
+          <div class="game-row" onclick="selectAndOpenSpace('${escapeAttr(pkg)}')">
+            <div>
+              <div style="font-size: 14px; font-weight: 800;">${escapeHtml(meta.name)}<span style="color: var(--red-bright); font-size: 11px;">${activeMark}</span></div>
+              <div style="font-size: 11px; color: var(--text-muted);">⏱ ${formatPlaytime(mins)}</div>
+            </div>
+            <div style="color: var(--red-bright); font-weight: 800;">›</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function selectAndOpenSpace(pkg) {
+      state.selectedPkg = pkg;
+      saveState();
+      openGameSpace();
+    }
+
+    function renderGameSpace() {
+      const pkg = state.selectedPkg || state.library[0] || "";
+      if (!pkg) {
+        document.getElementById("active-game-name").textContent = "Belum ada game dipilih";
+        document.getElementById("active-game-pkg").textContent = "Kembali ke Lobi lalu ketuk Tambah Game";
+        document.getElementById("active-game-playtime").textContent = "0m";
+        return;
+      }
+      const meta = installedApps.find((a) => a.packageName === pkg) || {
+        name: pkg,
+        packageName: pkg,
+        versionName: "1.0"
+      };
+      const mins = state.playMinutes[pkg] || 0;
+
+      document.getElementById("active-game-name").textContent = meta.name;
+      document.getElementById("active-game-pkg").textContent = meta.packageName;
+      document.getElementById("active-game-playtime").textContent = `${formatPlaytime(mins)} • v${meta.versionName || "1.0"}`;
+    }
+
+    function launchSelectedGame() {
+      const pkg = state.selectedPkg || state.library[0] || "";
+      if (!pkg) {
+        showToast("Pilih game terlebih dahulu di Perpustakaan Game");
+        return;
+      }
+      const cost = 80;
+      if (state.energy < cost) {
+        showToast("Energi kurang dari 80! Tekan + untuk mengisi energi.");
+        return;
+      }
+      state.energy -= cost;
+      state.playMinutes[pkg] = (state.playMinutes[pkg] || 0) + 15;
+      saveState();
+      renderLobby();
+      renderGameSpace();
+
+      if (hasBridge()) {
+        const ok = window.AndroidBridge.launchPackage(pkg, true);
+        if (!ok) showToast("Paket game tidak ditemukan di perangkat");
+      } else {
+        showToast(`Meluncurkan ${pkg} dengan ROG HUD`);
+      }
+    }
+
+    function toggleAdvTile(el, name) {
+      el.classList.toggle("active");
+      const active = el.classList.contains("active");
+      if (name === "Crosshair" && hasBridge()) {
+        if (active) window.AndroidBridge.ensureOverlayAndStart();
+      }
+      showToast(`${name}: ${active ? "Aktif" : "Nonaktif"}`);
+    }
+
+    function toggleHudService() {
+      if (hasBridge()) {
+        window.AndroidBridge.ensureOverlayAndStart();
+      } else {
+        showToast("HUD Overlay siap di perangkat Android");
+      }
+    }
+
+    function startHudNow() {
+      if (hasBridge()) {
+        window.AndroidBridge.ensureOverlayAndStart();
+      } else {
+        showToast("ROG HUD diaktifkan");
+      }
+    }
+
+    function stopHudNow() {
+      if (hasBridge()) {
+        window.AndroidBridge.stopOverlay();
+      }
+      showToast("ROG HUD dimatikan");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/'/g, "\\'");
+    }
+
+    loadDeviceData();
+    loadInstalledApps();
+    if (state.onboarded) {
+      document.getElementById("bottom-dock").style.display = "flex";
+      setScreen("screen-lobby");
+      refreshPermissionsUI();
+      renderLobby();
+    }
+  </script>
 </body>
 </html>
