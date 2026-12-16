@@ -4,10 +4,14 @@ import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ActivityInfo
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.Uri
+import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -19,6 +23,8 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import org.json.JSONArray
 import org.json.JSONObject
+import java.net.InetSocketAddress
+import java.net.Socket
 
 class MainActivity : AppCompatActivity() {
 
@@ -39,6 +45,34 @@ class MainActivity : AppCompatActivity() {
         webView.webChromeClient = WebChromeClient()
         webView.addJavascriptInterface(AndroidBridge(), "AndroidBridge")
         webView.loadUrl("file:///android_asset/index.html")
+    }
+
+    private fun readBatteryStats(): Pair<Float, Int> {
+        val intent = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val tempTenths = intent?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 350) ?: 350
+        val level = intent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val scale = intent?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
+        val pct = if (level >= 0 && scale > 0) ((level * 100f) / scale).toInt() else 0
+        return Pair(tempTenths / 10.0f, pct)
+    }
+
+    private fun measurePingMs(): String {
+        val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val activeNet = cm.activeNetwork ?: return "Offline"
+        val caps = cm.getNetworkCapabilities(activeNet) ?: return "Offline"
+        val hasInternet = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        if (!hasInternet) return "Offline"
+
+        return try {
+            val start = System.nanoTime()
+            Socket().use { sock ->
+                sock.connect(InetSocketAddress("1.1.1.1", 53), 600)
+            }
+            val ms = (System.nanoTime() - start) / 1_000_000.0
+            String.format("%.1f ms", ms.coerceAtLeast(1.0))
+        } catch (_: Exception) {
+            "-- ms"
+        }
     }
 
     inner class AndroidBridge {
@@ -113,16 +147,23 @@ class MainActivity : AppCompatActivity() {
             val usedPercent = if (memInfo.totalMem > 0) {
                 (((memInfo.totalMem - memInfo.availMem).toDouble() / memInfo.totalMem.toDouble()) * 100.0).toInt()
             } else {
-                42
+                0
             }
 
+            val (tempC, batteryPct) = readBatteryStats()
+            val pingText = measurePingMs()
+
             val json = JSONObject()
-            json.put("model", "${Build.MANUFACTURER}${Build.MODEL}")
-            json.put("androidVersion", "${Build.VERSION.RELEASE} (SDK${Build.VERSION.SDK_INT})")
+            json.put("model", "${Build.MANUFACTURER} ${Build.MODEL}")
+            json.put("androidVersion", "${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})")
             json.put("abi", Build.SUPPORTED_ABIS.firstOrNull() ?: "arm64-v8a")
             json.put("totalRam", totalRamGb)
             json.put("availRam", availRamGb)
             json.put("ramUsedPercent", usedPercent)
+            json.put("tempC", String.format("%.1f°C", tempC))
+            json.put("batteryPct", batteryPct)
+            json.put("pingText", pingText)
+            json.put("cores", Runtime.getRuntime().availableProcessors())
             return json.toString()
         }
 
