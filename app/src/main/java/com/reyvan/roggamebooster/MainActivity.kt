@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -43,6 +44,65 @@ class MainActivity : AppCompatActivity() {
     inner class AndroidBridge {
 
         @JavascriptInterface
+        fun setLandscapeMode(enable: Boolean) {
+            runOnUiThread {
+                requestedOrientation = if (enable) {
+                    ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                } else {
+                    ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun canDrawOverlays(): Boolean {
+            return Settings.canDrawOverlays(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun canWriteSettings(): Boolean {
+            return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                Settings.System.canWrite(this@MainActivity)
+            } else {
+                true
+            }
+        }
+
+        @JavascriptInterface
+        fun openOverlayPermission() {
+            runOnUiThread {
+                Toast.makeText(
+                    this@MainActivity,
+                    "Aktifkan Tampilkan di atas aplikasi lain",
+                    Toast.LENGTH_SHORT
+                ).show()
+                val intent = Intent(
+                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:$packageName")
+                )
+                startActivity(intent)
+            }
+        }
+
+        @JavascriptInterface
+        fun openWriteSettingsPermission() {
+            runOnUiThread {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Aktifkan Izinkan mengubah pengaturan sistem",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    val intent = Intent(
+                        Settings.ACTION_MANAGE_WRITE_SETTINGS,
+                        Uri.parse("package:$packageName")
+                    )
+                    startActivity(intent)
+                }
+            }
+        }
+
+        @JavascriptInterface
         fun getDeviceInfo(): String {
             val am = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
             val memInfo = ActivityManager.MemoryInfo()
@@ -50,13 +110,19 @@ class MainActivity : AppCompatActivity() {
 
             val totalRamGb = String.format("%.1f GB", memInfo.totalMem / (1024.0 * 1024.0 * 1024.0))
             val availRamGb = String.format("%.1f GB", memInfo.availMem / (1024.0 * 1024.0 * 1024.0))
+            val usedPercent = if (memInfo.totalMem > 0) {
+                (((memInfo.totalMem - memInfo.availMem).toDouble() / memInfo.totalMem.toDouble()) * 100.0).toInt()
+            } else {
+                42
+            }
 
             val json = JSONObject()
-            json.put("model", "${Build.MANUFACTURER} ${Build.MODEL}")
-            json.put("androidVersion", "${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})")
+            json.put("model", "${Build.MANUFACTURER}${Build.MODEL}")
+            json.put("androidVersion", "${Build.VERSION.RELEASE} (SDK${Build.VERSION.SDK_INT})")
             json.put("abi", Build.SUPPORTED_ABIS.firstOrNull() ?: "arm64-v8a")
             json.put("totalRam", totalRamGb)
             json.put("availRam", availRamGb)
+            json.put("ramUsedPercent", usedPercent)
             return json.toString()
         }
 
@@ -69,9 +135,30 @@ class MainActivity : AppCompatActivity() {
                 if ((app.flags and ApplicationInfo.FLAG_SYSTEM) == 0 && app.packageName != packageName) {
                     val launchIntent = pm.getLaunchIntentForPackage(app.packageName)
                     if (launchIntent != null) {
+                        val pkgInfo = try {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                pm.getPackageInfo(app.packageName, PackageManager.PackageInfoFlags.of(0))
+                            } else {
+                                @Suppress("DEPRECATION")
+                                pm.getPackageInfo(app.packageName, 0)
+                            }
+                        } catch (_: Exception) {
+                            null
+                        }
+
+                        val isGame = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            app.category == ApplicationInfo.CATEGORY_GAME ||
+                                ((app.flags and ApplicationInfo.FLAG_IS_GAME) != 0)
+                        } else {
+                            @Suppress("DEPRECATION")
+                            (app.flags and ApplicationInfo.FLAG_IS_GAME) != 0
+                        }
+
                         val obj = JSONObject()
                         obj.put("name", pm.getApplicationLabel(app).toString())
                         obj.put("packageName", app.packageName)
+                        obj.put("versionName", pkgInfo?.versionName ?: "1.0")
+                        obj.put("isGame", isGame)
                         arr.put(obj)
                     }
                 }
@@ -94,7 +181,7 @@ class MainActivity : AppCompatActivity() {
                 } else {
                     false
                 }
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 false
             }
         }
@@ -103,16 +190,7 @@ class MainActivity : AppCompatActivity() {
         fun ensureOverlayAndStart() {
             runOnUiThread {
                 if (!Settings.canDrawOverlays(this@MainActivity)) {
-                    Toast.makeText(
-                        this@MainActivity,
-                        "Aktifkan izin Tampilkan di atas aplikasi lain untuk HUD",
-                        Toast.LENGTH_LONG
-                    ).show()
-                    val intent = Intent(
-                        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                        Uri.parse("package:$packageName")
-                    )
-                    startActivity(intent)
+                    openOverlayPermission()
                 } else {
                     startService(Intent(this@MainActivity, OverlayService::class.java))
                 }
