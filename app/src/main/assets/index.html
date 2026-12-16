@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>GAME CORNER // ROG Edition</title>
+<style>
+  :root {
+    --bg: #070606;
+    --surface: #120F0F;
+    --border: #2C2121;
+    --accent: #FF2414;
+    --accent-soft: rgba(255, 36, 20, 0.16);
+    --amber: #FF8A3D;
+    --cyan: #00E5FF;
+    --text: #F7F4F4;
+    --muted: #9E8F8E;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* INTRO ANIMATION */
+  #intro-screen {
+    position: fixed;
+    inset: 0;
+    background: #040304;
+    z-index: 9500;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.5s ease, visibility 0.5s ease;
+  }
+  #intro-screen.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .anim-layer {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    opacity: 0;
+    transform: scale(0.86);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  .anim-layer.active {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .intro-label {
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 3.5px;
+    color: #FF3B2F;
+    text-transform: uppercase;
+  }
+  .intro-skip {
+    position: fixed;
+    bottom: 26px;
+    right: 20px;
+    z-index: 9600;
+    background: rgba(26, 20, 20, 0.9);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  /* HEADER & LAYOUT */
+  #portrait-app { padding-bottom: 84px; }
+  .top-header {
+    padding: 14px 16px 10px;
+    background: linear-gradient(180deg, #161010 0%, #090808 100%);
+    border-bottom: 1px solid var(--border);
+  }
+  .top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .page-heading { font-size: 24px; font-weight: 800; }
+  .top-meta-right { text-align: right; font-size: 10px; color: var(--muted); }
+  .uid-pill {
+    display: inline-block;
+    margin-top: 2px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: #231818;
+    color: #FFB4A2;
+    font-weight: 700;
+    font-family: monospace;
+  }
+
+  /* BANNER */
+  .banner-card {
+    margin: 14px 14px 12px;
+    background: linear-gradient(125deg, #241312 0%, #140F10 55%, #1A1212 100%);
+    border: 1px solid #352221;
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .banner-kicker { font-size: 10px; letter-spacing: 1.5px; color: var(--muted); font-weight: 700; }
+  .banner-title { font-size: 22px; font-weight: 900; letter-spacing: 1.2px; }
+  .banner-ver { font-size: 10px; color: var(--muted); font-family: monospace; }
+  .banner-stats {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .stat-pair { display: flex; gap: 18px; }
+  .stat-item-lbl { font-size: 10px; color: var(--muted); }
+  .stat-item-num { font-size: 14px; font-weight: 800; margin-top: 2px; }
+  .game-space-btn {
+    background: linear-gradient(90deg, #3B1E19, #54251B);
+    border: 1px solid #7C3828;
+    color: #FFB89A;
+    padding: 8px 13px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  /* SECTIONS & GAME CARDS */
+  .section-box { margin: 0 14px 16px; }
+  .section-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .section-title { font-size: 11px; font-weight: 800; letter-spacing: 1.2px; color: var(--muted); }
+  .add-game-chip {
+    background: #1B1515;
+    border: 1px solid #332626;
+    color: #E2D6D5;
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .recent-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .recent-card, .lib-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .g-thumb {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: linear-gradient(135deg,#6B1D14,#291318);
+    border: 1px solid rgba(255,255,255,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .g-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .g-sub { font-size: 10px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lib-play-btn {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    color: #FF786E;
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  /* LABS & PROFILE */
+  .panel-card {
+    margin: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 14px;
+  }
+  .panel-title { font-size: 14px; font-weight: 800; }
+  .panel-desc { font-size: 11px; color: var(--muted); margin: 4px 0 10px; line-height: 1.4; }
+  .apply-btn {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(90deg, #C9180C, #FF2414);
+    color: #fff;
+    font-weight: 800;
+    font-size: 12px;
+    margin-top: 8px;
+  }
+  .spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+  .spec-cell { background: #0C0909; border: 1px solid #241B1B; border-radius: 10px; padding: 10px; }
+  .spec-cell-lbl { font-size: 10px; color: var(--muted); }
+  .spec-cell-val { font-size: 13px; font-weight: 800; margin-top: 3px; }
+
+  /* LAUNCH OVERLAY */
+  #launch-screen {
+    position: fixed;
+    inset: 0;
+    background: #040304;
+    z-index: 9200;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    text-align: center;
+  }
+  #launch-screen.open { display: flex; }
+
+  /* MODAL */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 8500;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    width: 100%;
+    max-width: 390px;
+    max-height: 75vh;
+    overflow-y: auto;
+    background: #141010;
+    border: 1px solid #362423;
+    border-radius: 13px;
+    padding: 16px;
+  }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 64px;
+    background: #0D0A0A;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    z-index: 60;
+  }
+  .nav-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .nav-btn.active { color: #FF594D; }
+</style>
+</head>
+<body>
+
+<div id="intro-screen">
+  <div class="anim-layer" id="s1">
+    <svg width="230" height="100" viewBox="0 0 260 120">
+      <path d="M24 44 Q72 20 112 52 Q76 74 24 44 Z" fill="#FF1E14"/>
+      <path d="M236 44 Q188 20 148 52 Q184 74 236 44 Z" fill="#FF1E14"/>
+    </svg>
+    <div class="intro-label">X-MODE AWAKENING</div>
+  </div>
+  <div class="anim-layer" id="s2">
+    <svg width="210" height="120" viewBox="0 0 240 140" fill="none">
+      <path d="M35 80 Q15 45 55 35 Q85 28 100 50" stroke="#FF2414" stroke-width="5" stroke-linecap="round"/>
+      <path d="M205 80 Q225 45 185 35 Q155 28 140 50" stroke="#FF2414" stroke-width="5" stroke-linecap="round"/>
+      <polygon points="120,24 148,54 136,104 120,124 104,104 92,54" fill="#140606" stroke="#FF2414" stroke-width="3.5"/>
+    </svg>
+    <div class="intro-label">GAME CORNER ENGINE</div>
+  </div>
+  <div class="anim-layer" id="s3">
+    <svg width="180" height="105" viewBox="0 0 260 140" fill="none">
+      <path d="M24 74 L82 52 L114 78 L66 88 Z" fill="#FF2414"/>
+      <path d="M90 46 L172 16 L240 20 L152 64 L216 68 L138 120 L92 94 L148 76 L104 62 Z" fill="#FF2414"/>
+    </svg>
+    <div class="intro-label">READY TO LAUNCH</div>
+  </div>
+  <button class="intro-skip" onclick="hideIntro()">Lewati ▸</button>
+</div>
+
+<div id="portrait-app">
+  <section id="tab-home">
+    <header class="top-header">
+      <div class="top-row">
+        <div class="page-heading">Home</div>
+        <div class="top-meta-right">
+          <div>By Reyvan7NP</div>
+          <div class="uid-pill">ID:153e6c02</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="banner-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div>
+          <div class="banner-kicker">GAME</div>
+          <div class="banner-title">CORNER</div>
+          <div class="banner-ver">V.31.1800</div>
+        </div>
+        <svg width="72" height="40" viewBox="0 0 260 140" fill="none">
+          <path d="M24 74 L82 52 L114 78 L66 88 Z" fill="#FF2414"/>
+          <path d="M90 46 L172 16 L240 20 L152 64 L216 68 L138 120 L92 94 L148 76 L104 62 Z" fill="#FF2414"/>
+        </svg>
+      </div>
+      <div class="banner-stats">
+        <div class="stat-pair">
+          <div>
+            <div class="stat-item-lbl">Batas Koleksi</div>
+            <div class="stat-item-num" id="stat-count">0/10</div>
+          </div>
+          <div>
+            <div class="stat-item-lbl">RAM Bebas</div>
+            <div class="stat-item-num" id="stat-ram">-</div>
+          </div>
+        </div>
+        <button class="game-space-btn" onclick="openInstalledPicker()">+ Pilih Game HP</button>
+      </div>
+    </div>
+
+    <div class="section-box">
+      <div class="section-title-row">
+        <span class="section-title">RECENTLY PLAYED</span>
+      </div>
+      <div class="recent-row" id="recent-box"></div>
+    </div>
+
+    <div class="section-box">
+      <div class="section-title-row">
+        <span class="section-title">PERPUSTAKAAN GAME</span>
+        <button class="add-game-chip" onclick="openInstalledPicker()">Tambah Game +</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:9px;" id="library-box"></div>
+    </div>
+  </section>
+
+  <section id="tab-labs" style="display:none;">
+    <header class="top-header">
+      <div class="top-row">
+        <div class="page-heading">Game-Labs</div>
+        <div class="top-meta-right">
+          <div>By Reyvan7NP</div>
+          <div class="uid-pill">ID:153e6c02</div>
+        </div>
+      </div>
+    </header>
+    <div class="panel-card">
+      <div class="panel-title">Floating HUD Overlay</div>
+      <div class="panel-desc">Tampilkan panel kontrol melayang (Boost, Aim Crosshair, Tutup) saat membuka game di HP.</div>
+      <button class="apply-btn" onclick="toggleHudService()">Aktifkan / Tes Floating HUD</button>
+      <button class="apply-btn" style="background:#241918;border:1px solid #3F2A28;" onclick="stopHudService()">Matikan Floating HUD</button>
+    </div>
+  </section>
+
+  <section id="tab-profile" style="display:none;">
+    <header class="top-header">
+      <div class="top-row">
+        <div class="page-heading">Profile</div>
+        <div class="top-meta-right">
+          <div>By Reyvan7NP</div>
+          <div class="uid-pill">ID:153e6c02</div>
+        </div>
+      </div>
+    </header>
+    <div class="panel-card">
+      <div class="panel-title">Info Sistem</div>
+      <div class="spec-grid">
+        <div class="spec-cell"><div class="spec-cell-lbl">Model Perangkat</div><div class="spec-cell-val" id="p-model">-</div></div>
+        <div class="spec-cell"><div class="spec-cell-lbl">Total RAM</div><div class="spec-cell-val" id="p-ram">-</div></div>
+        <div class="spec-cell"><div class="spec-cell-lbl">Versi Android</div><div class="spec-cell-val" id="p-os">-</div></div>
+        <div class="spec-cell"><div class="spec-cell-lbl">ABI</div><div class="spec-cell-val" id="p-abi">-</div></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="launch-screen">
+  <svg width="170" height="98" viewBox="0 0 260 140" fill="none">
+    <path d="M24 74 L82 52 L114 78 L66 88 Z" fill="#FF2414"/>
+    <path d="M90 46 L172 16 L240 20 L152 64 L216 68 L138 120 L92 94 L148 76 L104 62 Z" fill="#FF2414"/>
+  </svg>
+  <div style="margin-top:12px;font-weight:900;letter-spacing:2px;" id="launch-label">MEMBUKA GAME...</div>
+  <div style="margin-top:5px;font-size:11px;color:#FF786E;">Mengaktifkan X-Mode & HUD Overlay</div>
+</div>
+
+<div class="modal-backdrop" id="picker-modal">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <strong style="font-size:13px;">Aplikasi Terpasang di HP</strong>
+      <span onclick="closePicker()" style="color:#FF594D;font-weight:800;">✕</span>
+    </div>
+    <div id="installed-apps-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="switchTab('home', this)"><span>Home</span></button>
+  <button class="nav-btn" onclick="switchTab('labs', this)"><span>Game-Labs</span></button>
+  <button class="nav-btn" onclick="switchTab('profile', this)"><span>Profile</span></button>
+</nav>
+
+<script>
+  function playIntro() {
+    const s1 = document.getElementById('s1'), s2 = document.getElementById('s2'), s3 = document.getElementById('s3');
+    setTimeout(() => s1.classList.add('active'), 100);
+    setTimeout(() => { s1.classList.remove('active'); s2.classList.add('active'); }, 1100);
+    setTimeout(() => { s2.classList.remove('active'); s3.classList.add('active'); }, 2100);
+    setTimeout(() => hideIntro(), 3100);
+  }
+  function hideIntro() {
+    document.getElementById('intro-screen').classList.add('hidden');
+  }
+  window.addEventListener('load', playIntro);
+
+  let selectedGames = JSON.parse(localStorage.getItem('gc_real_games') || '[]');
+
+  function loadDevice() {
+    if (!window.AndroidBridge) return;
+    const d = JSON.parse(AndroidBridge.getDeviceInfo());
+    document.getElementById('stat-ram').textContent = d.availRam;
+    document.getElementById('p-model').textContent = d.model;
+    document.getElementById('p-ram').textContent = d.totalRam;
+    document.getElementById('p-os').textContent = d.androidVersion;
+    document.getElementById('p-abi').textContent = d.abi;
+  }
+
+  function renderLists() {
+    document.getElementById('stat-count').textContent = `${selectedGames.length}/10`;
+    const recent = document.getElementById('recent-box');
+    const lib = document.getElementById('library-box');
+
+    if (selectedGames.length === 0) {
+      recent.innerHTML = '<div style="font-size:11px;color:var(--muted);">Belum ada game dipilih</div>';
+      lib.innerHTML = '<div style="font-size:11px;color:var(--muted);">Ketuk <b>Tambah Game +</b> untuk memilih game dari HP.</div>';
+      return;
+    }
+
+    recent.innerHTML = selectedGames.slice(0, 2).map((g, i) => `
+      <div class="recent-card" onclick="launchRealGame(${i})">
+        <div class="g-thumb">${g.name.slice(0,2).toUpperCase()}</div>
+        <div style="min-width:0;">
+          <div class="g-name">${g.name}</div>
+          <div class="g-sub">${g.packageName}</div>
+        </div>
+      </div>
+    `).join('');
+
+    lib.innerHTML = selectedGames.map((g, i) => `
+      <div class="lib-card">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <div class="g-thumb">${g.name.slice(0,2).toUpperCase()}</div>
+          <div style="min-width:0;">
+            <div class="g-name">${g.name}</div>
+            <div class="g-sub">${g.packageName}</div>
+          </div>
+        </div>
+        <button class="lib-play-btn" onclick="launchRealGame(${i})">Buka</button>
+      </div>
+    `).join('');
+  }
+
+  function openInstalledPicker() {
+    document.getElementById('picker-modal').classList.add('open');
+    const box = document.getElementById('installed-apps-list');
+    if (!window.AndroidBridge) {
+      box.innerHTML = '<div style="font-size:11px;color:var(--muted);">Daftar aplikasi HP muncul setelah di-build menjadi APK.</div>';
+      return;
+    }
+    const apps = JSON.parse(AndroidBridge.getInstalledApps());
+    box.innerHTML = apps.map(app => `
+      <div class="lib-card">
+        <div style="min-width:0;">
+          <div class="g-name">${app.name}</div>
+          <div class="g-sub">${app.packageName}</div>
+        </div>
+        <button class="lib-play-btn" onclick='addRealApp(${JSON.stringify(app)})'>Pilih</button>
+      </div>
+    `).join('');
+  }
+
+  function closePicker() {
+    document.getElementById('picker-modal').classList.remove('open');
+  }
+
+  function addRealApp(app) {
+    if (!selectedGames.some(x => x.packageName === app.packageName)) {
+      selectedGames.unshift(app);
+      localStorage.setItem('gc_real_games', JSON.stringify(selectedGames));
+      renderLists();
+    }
+    closePicker();
+  }
+
+  function launchRealGame(idx) {
+    const g = selectedGames[idx];
+    if (!g) return;
+    const scr = document.getElementById('launch-screen');
+    document.getElementById('launch-label').textContent = 'MEMBUKA ' + g.name.toUpperCase();
+    scr.classList.add('open');
+
+    setTimeout(() => {
+      scr.classList.remove('open');
+      if (window.AndroidBridge) {
+        const ok = AndroidBridge.launchPackage(g.packageName, true);
+        if (!ok) AndroidBridge.toast('Gagal membuka ' + g.name);
+      }
+    }, 1100);
+  }
+
+  function toggleHudService() {
+    if (window.AndroidBridge) AndroidBridge.ensureOverlayAndStart();
+  }
+
+  function stopHudService() {
+    if (window.AndroidBridge) AndroidBridge.stopOverlay();
+  }
+
+  function switchTab(name, btn) {
+    ['home', 'labs', 'profile'].forEach(t => {
+      document.getElementById('tab-' + t).style.display = (t === name) ? 'block' : 'none';
+    });
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  loadDevice();
+  renderLists();
+</script>
+</body>
+</html>
